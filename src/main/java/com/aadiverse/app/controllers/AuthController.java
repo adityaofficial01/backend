@@ -1,5 +1,7 @@
 package com.aadiverse.app.controllers;
 
+import com.aadiverse.app.dto.UserLoginRequest;
+import com.aadiverse.app.dto.UserLoginResponse;
 import com.aadiverse.app.dto.UserRegisterRequest;
 import com.aadiverse.app.service.UserService;
 import jakarta.validation.Valid;
@@ -23,6 +25,12 @@ public class AuthController {
     // Constructor injection
     public AuthController(UserService userService) {
         this.userService = userService;
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<UserLoginResponse> login(@Valid @RequestBody UserLoginRequest request){
+        String token  = userService.loginUser(request);
+        return new ResponseEntity<>(new UserLoginResponse(token), HttpStatus.OK);
     }
 
     @PostMapping("/register")
