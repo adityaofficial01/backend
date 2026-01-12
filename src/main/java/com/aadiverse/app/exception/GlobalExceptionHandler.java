@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.HashMap;
 import java.util.Map;
 
-
+//git remote add origin https://adityaofficial01@github.com/adityaofficial01/backend.git
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     // Handle duplicate resource
