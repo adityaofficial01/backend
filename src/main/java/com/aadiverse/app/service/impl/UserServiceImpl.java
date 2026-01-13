@@ -19,6 +19,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
 
+
     //Constructor to set the user repository and password encoder
     public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil) {
         this.userRepository = userRepository;
@@ -37,9 +38,10 @@ public class UserServiceImpl implements UserService {
         // now create user object and set its values and store in database
         User user = new User();
         user.setName(request.getName());
+        user.setActive(true);
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(Role.CUSTOMER);
+        user.setRole(Role.ADMIN);
 
         // now save in database
         userRepository.save(user);
