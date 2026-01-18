@@ -13,4 +13,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     //Method to find user by email
     Optional<User> findByEmail(String email);
+
+    long countByActiveTrue();
+
+    long countByActiveFalse();
+
+
 }
