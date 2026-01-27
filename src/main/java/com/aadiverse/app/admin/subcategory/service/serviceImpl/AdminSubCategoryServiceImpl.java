@@ -1,8 +1,10 @@
 package com.aadiverse.app.admin.subcategory.service.serviceImpl;
 
 import com.aadiverse.app.admin.category.entity.Category;
+import com.aadiverse.app.admin.category.enums.CategoryStatus;
 import com.aadiverse.app.admin.category.repository.CategoryRepository;
-    import com.aadiverse.app.admin.subcategory.dto.SubCategoryCreateRequest;
+import com.aadiverse.app.admin.subcategory.dto.SubCategoryCreateRequest;
+import com.aadiverse.app.admin.subcategory.dto.SubCategoryListResponse;
 import com.aadiverse.app.admin.subcategory.dto.SubCategoryUpdateRequest;
 import com.aadiverse.app.admin.subcategory.entity.Subcategory;
 import com.aadiverse.app.admin.subcategory.enums.SubCategoryStatus;
@@ -10,6 +12,8 @@ import com.aadiverse.app.admin.subcategory.repository.SubCategoryRepository;
 import com.aadiverse.app.admin.subcategory.service.AdminSubCategoryService;
 import com.aadiverse.app.exception.ResourceAlreadyExistsException;
 import com.aadiverse.app.exception.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -78,4 +82,46 @@ public class AdminSubCategoryServiceImpl implements AdminSubCategoryService {
 
         subCategoryRepository.save(subcategory);
     }
+
+    @Override
+    public void deleteSubcategory(Long id) {
+        Subcategory subcategory = subCategoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Subcategory not found"));
+        if (subcategory.getStatus() == SubCategoryStatus.DELETE.getValue()) {
+            throw new IllegalStateException("Subcategory already exists");
+        }
+
+        subcategory.setStatus(SubCategoryStatus.DELETE.getValue());
+        subCategoryRepository.save(subcategory);
+    }
+
+    @Override
+    public Page<SubCategoryListResponse> listSubCategories(
+            Long categoryId,
+            String search,
+            Pageable pageable
+    ) {
+
+        Page<Subcategory> page = subCategoryRepository
+                .findByCategory_IdAndStatusNotAndNameContainingIgnoreCase(
+                        categoryId,
+                        CategoryStatus.DELETED.getValue(),
+                        search == null ? "" : search,
+                        pageable
+                );
+
+        return page.map(subCategory ->
+                new SubCategoryListResponse(
+                        subCategory.getId(),
+                        subCategory.getName(),
+                        subCategory.getDescription(),
+                        subCategory.getStatus(),
+                        subCategory.getCategory().getId(),
+                        subCategory.getCategory().getName()
+                )
+        );
+    }
+
+
+
 }

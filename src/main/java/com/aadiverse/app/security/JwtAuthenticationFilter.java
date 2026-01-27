@@ -21,13 +21,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public JwtAuthenticationFilter(JwtUtil jwtUtil) {
         this.jwtUtil = jwtUtil;
     }
-
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
+
+        String path = request.getServletPath();
+
+        // 🔓 Skip Swagger & OpenAPI endpoints
+        if (path.startsWith("/swagger-ui")
+                || path.startsWith("/v3/api-docs")
+                || path.equals("/swagger-ui.html")) {
+
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+
+        // 🔓 Skip auth endpoints
+        if (path.startsWith("/api/admin/auth")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         // 1️⃣ Get Authorization header
         String authHeader = request.getHeader("Authorization");
@@ -37,7 +54,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // 2️⃣ Check if header contains Bearer token
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            token = authHeader.substring(7); // remove "Bearer "
+            token = authHeader.substring(7);
             email = jwtUtil.extractEmail(token);
         }
 
@@ -47,7 +64,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // 4️⃣ Validate token
             if (jwtUtil.isValidToken(token)) {
 
-                // 5️⃣ Create authentication object
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
                                 email,
@@ -59,12 +75,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         new WebAuthenticationDetailsSource().buildDetails(request)
                 );
 
-                // 6️⃣ Set authentication in Security Context
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }
 
-        // 7️⃣ Continue filter chain
+        // 5️⃣ Continue filter chain
         filterChain.doFilter(request, response);
     }
+
 }

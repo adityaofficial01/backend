@@ -46,7 +46,14 @@ public class SecurityConfig {
 
                 // ✅ Authorization rules
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/admin/auth/**").permitAll()
+                        .requestMatchers(
+                                "/api/admin/auth/**",
+
+                                // 🔓 Swagger URLs
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
 
