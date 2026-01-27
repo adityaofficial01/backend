@@ -30,16 +30,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        // 🔓 Skip Swagger & OpenAPI endpoints
-        if (path.startsWith("/swagger-ui")
-                || path.startsWith("/v3/api-docs")
-                || path.equals("/swagger-ui.html")) {
-
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-
         // 🔓 Skip auth endpoints
         if (path.startsWith("/api/admin/auth")) {
             filterChain.doFilter(request, response);

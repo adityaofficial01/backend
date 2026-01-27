@@ -44,15 +44,18 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
 
+
                 // ✅ Authorization rules
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/api/admin/auth/**",
-
-                                // 🔓 Swagger URLs
-                                "/swagger-ui.html",
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**"
+                                "/api/admin/auth/**",       // Your auth endpoints
+                                "/v3/api-docs",             // <--- The actual JSON path
+                                "/v3/api-docs/**",          // <--- The config and other group paths
+                                "/swagger-ui/**",           // <--- Swagger UI assets
+                                "/swagger-ui.html",         // <--- Swagger UI HTML page
+                                "/swagger-resources/**",    // <--- Additional resources
+                                "/webjars/**"    ,           // <--- Webjars for the UI
+                                "/error"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
